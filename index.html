@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Virtual Wallet</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(to bottom right, #eff6ff, #e0e7ff);
+      min-height: 100vh;
+      padding: 1rem;
+    }
+    
+    .container {
+      max-width: 56rem;
+      margin: 0 auto;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 1rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    
+    @media (min-width: 640px) {
+      .header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      
+      body {
+        padding: 1rem;
+      }
+      
+      .card {
+        padding: 1.5rem;
+      }
+    }
+    
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    .icon-box {
+      background: #4f46e5;
+      padding: 0.5rem;
+      border-radius: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    @media (min-width: 640px) {
+      .icon-box {
+        padding: 0.75rem;
+      }
+    }
+    
+    .icon-box svg {
+      color: white;
+    }
+    
+    h1 {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #1f2937;
+    }
+    
+    @media (min-width: 640px) {
+      h1 {
+        font-size: 1.875rem;
+      }
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 0.5rem;
+      width: 100%;
+    }
+    
+    @media (min-width: 640px) {
+      .button-group {
+        width: auto;
+      }
+    }
+    
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      font-size: 0.875rem;
+      transition: all 0.2s;
+      flex: 1;
+    }
+    
+    @media (min-width: 640px) {
+      .btn {
+        font-size: 1rem;
+        padding: 0.5rem 1rem;
+        flex: initial;
+      }
+      
+      .btn-text {
+        display: inline;
+      }
+    }
+    
+    .btn-text {
+      display: none;
+    }
+    
+    .btn-green {
+      background: #16a34a;
+      color: white;
+    }
+    
+    .btn-green:hover {
+      background: #15803d;
+    }
+    
+    .btn-blue {
+      background: #2563eb;
+      color: white;
+    }
+    
+    .btn-blue:hover {
+      background: #1d4ed8;
+    }
+    
+    .btn-indigo {
+      background: #4f46e5;
+      color: white;
+    }
+    
+    .btn-indigo:hover {
+      background: #4338ca;
+    }
+    
+    .btn-gray {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    
+    .btn-gray:hover {
+      background: #d1d5db;
+    }
+    
+    .btn-purple-gradient {
+      background: linear-gradient(to right, #9333ea, #4f46e5);
+      color: white;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-purple-gradient:hover {
+      background: linear-gradient(to right, #7e22ce, #4338ca);
+    }
+    
+    .balance-card {
+      background: linear-gradient(to right, #4f46e5, #9333ea);
+      border-radius: 0.75rem;
+      padding: 1rem;
+      color: white;
+    }
+    
+    @media (min-width: 640px) {
+      .balance-card {
+        padding: 1.5rem;
+      }
+    }
+    
+    .balance-label {
+      font-size: 0.75rem;
+      opacity: 0.9;
+      margin-bottom: 0.25rem;
+    }
+    
+    @media (min-width: 640px) {
+      .balance-label {
+        font-size: 0.875rem;
+      }
+    }
+    
+    .balance-amount {
+      font-size: 1.875rem;
+      font-weight: bold;
+      margin-bottom: 0.75rem;
+    }
+    
+    @media (min-width: 640px) {
+      .balance-amount {
+        font-size: 2.25rem;
+        margin-bottom: 1rem;
+      }
+    }
+    
+    .balance-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      font-size: 0.75rem;
+    }
+    
+    @media (min-width: 640px) {
+      .balance-stats {
+        flex-direction: row;
+        gap: 1.5rem;
+        font-size: 0.875rem;
+      }
+    }
+    
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .view-toggle {
+      display: flex;
+      gap: 0.25rem;
+    }
+    
+    @media (min-width: 640px) {
+      .view-toggle {
+        gap: 0.5rem;
+      }
+    }
+    
+    .view-btn {
+      flex: 1;
+      padding: 0.5rem;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.75rem;
+    }
+    
+    @media (min-width: 640px) {
+      .view-btn {
+        padding: 0.5rem 1rem;
+        font-size: 1rem;
+      }
+    }
+    
+    .view-btn.active {
+      background: #4f46e5;
+      color: white;
+    }
+    
+    .view-btn:not(.active) {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    
+    .view-btn:not(.active):hover {
+      background: #e5e7eb;
+    }
+    
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 0.25rem;
+    }
+    
+    .form-input, .form-select {
+      width: 100%;
+      padding: 0.5rem 1rem;
+      border: 1px solid #d1d5db;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+    }
+    
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+    
+    .radio-group {
+      display: flex;
+      gap: 1rem;
+    }
+    
+    .radio-label {
+      flex: 1;
+    }
+    
+    .text-green {
+      color: #16a34a;
+    }
+    
+    .text-red {
+      color: #dc2626;
+    }
+    
+    .transaction-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 0.75rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 0.5rem;
+      margin-bottom: 0.5rem;
+      gap: 0.5rem;
+      transition: all 0.2s;
+    }
+    
+    @media (min-width: 640px) {
+      .transaction-item {
+        align-items: center;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+      }
+    }
+    
+    .transaction-item:hover {
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    
+    .transaction-info {
+      flex: 1;
+      min-width: 0;
+    }
+    
+    .transaction-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+    
+    .tag {
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    
+    @media (min-width: 640px) {
+      .tag {
+        padding: 0.25rem 0.75rem;
+        font-size: 0.875rem;
+      }
+    }
+    
+    .tag-green {
+      background: #dcfce7;
+      color: #166534;
+    }
+    
+    .tag-red {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    
+    .tag-purple {
+      background: #f3e8ff;
+      color: #6b21a8;
+    }
+    
+    .transaction-date {
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+    
+    @media (min-width: 640px) {
+      .transaction-date {
+        font-size: 0.875rem;
+      }
+    }
+    
+    .transaction-desc {
+      color: #4b5563;
+      font-size: 0.75rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    @media (min-width: 640px) {
+      .transaction-desc {
+        font-size: 0.875rem;
+      }
+    }
+    
+    .transaction-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.25rem;
+      flex-shrink: 0;
+    }
+    
+    @media (min-width: 640px) {
+      .transaction-actions {
+        flex-direction: row;
+        align-items: center;
+        gap: 1rem;
+      }
+    }
+    
+    .transaction-amount {
+      font-size: 1rem;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    
+    @media (min-width: 640px) {
+      .transaction-amount {
+        font-size: 1.25rem;
+      }
+    }
+    
+    .delete-btn {
+      color: #ef4444;
+      background: transparent;
+      border: none;
+      padding: 0.375rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    @media (min-width: 640px) {
+      .delete-btn {
+        padding: 0.5rem;
+      }
+    }
+    
+    .delete-btn:hover {
+      background: #fef2f2;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: #6b7280;
+    }
+    
+    @media (min-width: 640px) {
+      .empty-state {
+        padding: 3rem 1rem;
+      }
+    }
+    
+    .empty-icon {
+      margin: 0 auto 0.75rem;
+      opacity: 0.3;
+      width: 40px;
+      height: 40px;
+    }
+    
+    @media (min-width: 640px) {
+      .empty-icon {
+        width: 48px;
+        height: 48px;
+      }
+    }
+    
+    .empty-text {
+      font-size: 0.875rem;
+    }
+    
+    @media (min-width: 640px) {
+      .empty-text {
+        font-size: 1rem;
+      }
+    }
+    
+    .category-bar {
+      margin-bottom: 0.75rem;
+    }
+    
+    @media (min-width: 640px) {
+      .category-bar {
+        margin-bottom: 1rem;
+      }
+    }
+    
+    .category-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.375rem;
+    }
+    
+    @media (min-width: 640px) {
+      .category-header {
+        margin-bottom: 0.5rem;
+      }
+    }
+    
+    .category-name {
+      font-weight: 500;
+      color: #374151;
+      font-size: 0.875rem;
+    }
+    
+    @media (min-width: 640px) {
+      .category-name {
+        font-size: 1rem;
+      }
+    }
+    
+    .category-value {
+      color: #4b5563;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      margin-left: 0.5rem;
+    }
+    
+    @media (min-width: 640px) {
+      .category-value {
+        font-size: 1rem;
+      }
+    }
+    
+    .progress-bg {
+      width: 100%;
+      background: #e5e7eb;
+      border-radius: 9999px;
+      height: 0.625rem;
+    }
+    
+    @media (min-width: 640px) {
+      .progress-bg {
+        height: 0.75rem;
+      }
+    }
+    
+    .progress-bar {
+      background: linear-gradient(to right, #4f46e5, #9333ea);
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 0.5s;
+    }
+    
+    .total-section {
+      padding-top: 1rem;
+      border-top: 1px solid #e5e7eb;
+      margin-top: 1rem;
+    }
+    
+    @media (min-width: 640px) {
+      .total-section {
+        margin-top: 1.5rem;
+      }
+    }
+    
+    .total-header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    
+    @media (min-width: 640px) {
+      .total-header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+    
+    .total-label {
+      font-size: 1rem;
+      font-weight: bold;
+    }
+    
+    @media (min-width: 640px) {
+      .total-label {
+        font-size: 1.125rem;
+      }
+    }
+    
+    .total-sublabel {
+      font-size: 0.75rem;
+      color: #4b5563;
+    }
+    
+    @media (min-width: 640px) {
+      .total-sublabel {
+        font-size: 0.875rem;
+      }
+    }
+    
+    .total-amount {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #dc2626;
+    }
+    
+    @media (min-width: 640px) {
+      .total-amount {
+        font-size: 1.5rem;
+      }
+    }
+    
+    .apply-info {
+      font-size: 0.75rem;
+      color: #6b7280;
+      text-align: center;
+      margin-top: 0.5rem;
+    }
+    
+    h2 {
+      font-size: 1.125rem;
+      font-weight: bold;
+      color: #1f2937;
+      margin-bottom: 1rem;
+    }
+    
+    @media (min-width: 640px) {
+      h2 {
+        font-size: 1.25rem;
+      }
+    }
+    
+    .form-hint {
+      font-size: 0.75rem;
+      color: #4b5563;
+      margin-bottom: 1rem;
+    }
+    
+    @media (min-width: 640px) {
+      .form-hint {
+        font-size: 0.875rem;
+      }
+    }
+    
+    .btn-row {
+      display: flex;
+      gap: 0.75rem;
+      padding-top: 0.5rem;
+    }
+    
+    .btn-full {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 0.875rem;
+    }
+    
+    @media (min-width: 640px) {
+      .btn-full {
+        padding: 1rem;
+        font-size: 1rem;
+      }
+    }
+    
+    .recurring-header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    
+    @media (min-width: 640px) {
+      .recurring-header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+    
+    .add-recurring-btn {
+      width: 100%;
+    }
+    
+    @media (min-width: 640px) {
+      .add-recurring-btn {
+        width: auto;
+      }
+    }
+    
+    input[type="file"] {
+      display: none;
+    }
+    
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  
+  <script>
+    // Simple state management
+    let state = {
+      balance: 0,
+      transactions: [],
+      recurringExpenses: [],
+      showAddForm: false,
+      showRecurringForm: false,
+      view: 'transactions',
+      formData: {
+        type: 'expense',
+        amount: '',
+        category: '',
+        description: '',
+        date: new Date().toISOString().split('T')[0]
+      },
+      recurringFormData: {
+        amount: '',
+        category: '',
+        description: '',
+        dayOfMonth: '1'
+      }
+    };
+
+    const categories = {
+      income: ['Salary', 'Freelance', 'Investment', 'Gift', 'Savings', 'Other'],
+      expense: ['Groceries', 'Entertainment', 'Transport', 'Bills', 'Shopping', 'Food', 'Health', 'Mortgage', 'Insurance', 'Vacation', 'Drinks', 'Other']
+    };
+
+    // Load data from localStorage
+    function loadData() {
+      try {
+        const data = localStorage.getItem('wallet-data');
+        if (data) {
+          const parsed = JSON.parse(data);
+          state.transactions = parsed.transactions || [];
+          state.recurringExpenses = parsed.recurringExpenses || [];
+          state.balance = parsed.balance || 0;
+        }
+      } catch (error) {
+        console.log('No existing data or error loading:', error);
+      }
+    }
+
+    // Save data to localStorage
+    function saveData() {
+      try {
+        localStorage.setItem('wallet-data', JSON.stringify({
+          transactions: state.transactions,
+          recurringExpenses: state.recurringExpenses,
+          balance: state.balance
+        }));
+      } catch (error) {
+        console.error('Error saving data:', error);
+      }
+    }
+
+    // Icons as SVG strings
+    const icons = {
+      wallet: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>',
+      trendingUp: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+      trendingDown: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>',
+      download: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+      upload: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+      plus: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+      trash: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>',
+      dollar: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+      pieChart: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>'
+    };
+
+    function addTransaction() {
+      if (!state.formData.amount || !state.formData.category) {
+        alert('Please fill in amount and category');
+        return;
+      }
+
+      const amount = parseFloat(state.formData.amount);
+      const newTransaction = {
+        id: Date.now(),
+        type: state.formData.type,
+        amount: amount,
+        category: state.formData.category,
+        description: state.formData.description,
+        date: state.formData.date,
+        timestamp: new Date().toISOString()
+      };
+
+      state.transactions.unshift(newTransaction);
+      
+      if (state.formData.type === 'income') {
+        state.balance += amount;
+      } else {
+        state.balance -= amount;
+      }
+
+      state.formData = {
+        type: 'expense',
+        amount: '',
+        category: '',
+        description: '',
+        date: new Date().toISOString().split('T')[0]
+      };
+      state.showAddForm = false;
+      
+      saveData();
+      render();
+    }
+
+    function addRecurringExpense() {
+      if (!state.recurringFormData.amount || !state.recurringFormData.category) {
+        alert('Please fill in amount and category');
+        return;
+      }
+
+      const newRecurring = {
+        id: Date.now(),
+        amount: parseFloat(state.recurringFormData.amount),
+        category: state.recurringFormData.category,
+        description: state.recurringFormData.description,
+        dayOfMonth: parseInt(state.recurringFormData.dayOfMonth)
+      };
+
+      state.recurringExpenses.push(newRecurring);
+      state.recurringFormData = {
+        amount: '',
+        category: '',
+        description: '',
+        dayOfMonth: '1'
+      };
+      state.showRecurringForm = false;
+      
+      saveData();
+      render();
+    }
+
+    function applyRecurringExpenses() {
+      if (state.recurringExpenses.length === 0) {
+        alert('No recurring expenses set up yet!');
+        return;
+      }
+
+      const today = new Date();
+      const currentMonth = today.toISOString().slice(0, 7);
+      
+      const alreadyApplied = state.transactions.some(t => 
+        t.isRecurring && t.date.startsWith(currentMonth)
+      );
+      
+      if (alreadyApplied) {
+        const confirmed = confirm('It looks like you may have already applied recurring expenses this month. Apply them again?');
+        if (!confirmed) return;
+      }
+
+      let totalAmount = 0;
+      state.recurringExpenses.forEach(recurring => {
+        totalAmount += recurring.amount;
+        state.transactions.unshift({
+          id: Date.now() + Math.random(),
+          type: 'expense',
+          amount: recurring.amount,
+          category: recurring.category,
+          description: recurring.description + ' (Recurring)',
+          date: new Date().toISOString().split('T')[0],
+          timestamp: new Date().toISOString(),
+          isRecurring: true
+        });
+      });
+
+      state.balance -= totalAmount;
+      alert(`Applied ${state.recurringExpenses.length} recurring expenses totaling €${totalAmount.toFixed(2)}`);
+      
+      saveData();
+      render();
+    }
+
+    function deleteRecurringExpense(id) {
+      state.recurringExpenses = state.recurringExpenses.filter(r => r.id !== id);
+      saveData();
+      render();
+    }
+
+    function deleteTransaction(transaction) {
+      state.transactions = state.transactions.filter(t => t.id !== transaction.id);
+      
+      if (transaction.type === 'income') {
+        state.balance -= transaction.amount;
+      } else {
+        state.balance += transaction.amount;
+      }
+      
+      saveData();
+      render();
+    }
+
+    function exportData() {
+      const dataStr = JSON.stringify({ 
+        transactions: state.transactions, 
+        recurringExpenses: state.recurringExpenses, 
+        balance: state.balance 
+      }, null, 2);
+      const dataBlob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(dataBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `wallet-backup-${new Date().toISOString().split('T')[0]}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const imported = JSON.parse(e.target.result);
+            state.transactions = imported.transactions || [];
+            state.recurringExpenses = imported.recurringExpenses || [];
+            state.balance = imported.balance || 0;
+            saveData();
+            alert('Data imported successfully!');
+            render();
+          } catch (error) {
+            alert('Error importing data. Please check the file format.');
+          }
+        };
+        reader.readAsText(file);
+      }
+    }
+
+    function getCategoryTotals() {
+      const totals = {};
+      state.transactions
+        .filter(t => t.type === 'expense')
+        .forEach(t => {
+          totals[t.category] = (totals[t.category] || 0) + t.amount;
+        });
+      return totals;
+    }
+
+    function render() {
+      const totalIncome = state.transactions
+        .filter(t => t.type === 'income')
+        .reduce((sum, t) => sum + t.amount, 0);
+
+      const totalExpenses = state.transactions
+        .filter(t => t.type === 'expense')
+        .reduce((sum, t) => sum + t.amount, 0);
+
+      const categoryTotals = getCategoryTotals();
+      const maxCategoryAmount = Math.max(...Object.values(categoryTotals), 1);
+
+      const root = document.getElementById('root');
+      root.innerHTML = `
+        <div class="container">
+          <!-- Header -->
+          <div class="card">
+            <div class="header">
+              <div class="header-title">
+                <div class="icon-box">
+                  ${icons.wallet}
+                </div>
+                <h1>Virtual Wallet</h1>
+              </div>
+              <div class="button-group">
+                <button class="btn btn-green" onclick="exportData()">
+                  ${icons.download}
+                  <span class="btn-text">Export</span>
+                </button>
+                <label class="btn btn-blue">
+                  ${icons.upload}
+                  <span class="btn-text">Import</span>
+                  <input type="file" accept=".json" onchange="importData(event)">
+                </label>
+              </div>
+            </div>
+
+            <!-- Balance -->
+            <div class="balance-card">
+              <div class="balance-label">Current Balance</div>
+              <div class="balance-amount">€${state.balance.toFixed(2)}</div>
+              <div class="balance-stats">
+                <div class="stat-item">
+                  ${icons.trendingUp}
+                  <span>Income: €${totalIncome.toFixed(2)}</span>
+                </div>
+                <div class="stat-item">
+                  ${icons.trendingDown}
+                  <span>Expenses: €${totalExpenses.toFixed(2)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- View Toggle -->
+          <div class="card">
+            <div class="view-toggle">
+              <button class="view-btn ${state.view === 'transactions' ? 'active' : ''}" onclick="state.view = 'transactions'; render()">
+                Transactions
+              </button>
+              <button class="view-btn ${state.view === 'recurring' ? 'active' : ''}" onclick="state.view = 'recurring'; render()">
+                Recurring
+              </button>
+              <button class="view-btn ${state.view === 'categories' ? 'active' : ''}" onclick="state.view = 'categories'; render()">
+                Categories
+              </button>
+            </div>
+          </div>
+
+          ${!state.showAddForm ? `
+            <button class="btn btn-full btn-indigo" onclick="state.showAddForm = true; render()">
+              ${icons.plus}
+              Add Transaction
+            </button>
+          ` : ''}
+
+          ${state.showAddForm ? `
+            <div class="card">
+              <h2>New Transaction</h2>
+              <div class="form-group">
+                <div class="radio-group">
+                  <label class="radio-label">
+                    <input type="radio" name="type" value="income" ${state.formData.type === 'income' ? 'checked' : ''} onchange="state.formData.type = 'income'; state.formData.category = ''; render()">
+                    <span class="text-green">Income</span>
+                  </label>
+                  <label class="radio-label">
+                    <input type="radio" name="type" value="expense" ${state.formData.type === 'expense' ? 'checked' : ''} onchange="state.formData.type = 'expense'; state.formData.category = ''; render()">
+                    <span class="text-red">Expense</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Amount</label>
+                <input type="number" step="0.01" class="form-input" placeholder="0.00" value="${state.formData.amount}" oninput="state.formData.amount = this.value">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Category</label>
+                <select class="form-select" onchange="state.formData.category = this.value">
+                  <option value="">Select category</option>
+                  ${categories[state.formData.type].map(cat => 
+                    `<option value="${cat}" ${state.formData.category === cat ? 'selected' : ''}>${cat}</option>`
+                  ).join('')}
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Description</label>
+                <input type="text" class="form-input" placeholder="Optional" value="${state.formData.description}" oninput="state.formData.description = this.value">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Date</label>
+                <input type="date" class="form-input" value="${state.formData.date}" onchange="state.formData.date = this.value">
+              </div>
+
+              <div class="btn-row">
+                <button class="btn btn-indigo" style="flex: 1" onclick="addTransaction()">Add Transaction</button>
+                <button class="btn btn-gray" style="flex: 1" onclick="state.showAddForm = false; render()">Cancel</button>
+              </div>
+            </div>
+          ` : ''}
+
+          ${state.showRecurringForm ? `
+            <div class="card">
+              <h2>New Recurring Expense</h2>
+              <p class="form-hint">Set up expenses that repeat every month (mortgage, subscriptions, etc.)</p>
+
+              <div class="form-group">
+                <label class="form-label">Amount</label>
+                <input type="number" step="0.01" class="form-input" placeholder="0.00" value="${state.recurringFormData.amount}" oninput="state.recurringFormData.amount = this.value">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Category</label>
+                <select class="form-select" onchange="state.recurringFormData.category = this.value">
+                  <option value="">Select category</option>
+                  ${categories.expense.map(cat => 
+                    `<option value="${cat}" ${state.recurringFormData.category === cat ? 'selected' : ''}>${cat}</option>`
+                  ).join('')}
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Description</label>
+                <input type="text" class="form-input" placeholder="e.g., Mortgage payment, Claude AI subscription" value="${state.recurringFormData.description}" oninput="state.recurringFormData.description = this.value">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Day of Month (1-31)</label>
+                <input type="number" min="1" max="31" class="form-input" value="${state.recurringFormData.dayOfMonth}" oninput="state.recurringFormData.dayOfMonth = this.value">
+              </div>
+
+              <div class="btn-row">
+                <button class="btn btn-indigo" style="flex: 1" onclick="addRecurringExpense()">Add Recurring Expense</button>
+                <button class="btn btn-gray" style="flex: 1" onclick="state.showRecurringForm = false; render()">Cancel</button>
+              </div>
+            </div>
+          ` : ''}
+
+          ${state.view === 'transactions' ? `
+            <div class="card">
+              <h2>Transaction History</h2>
+              ${state.transactions.length === 0 ? `
+                <div class="empty-state">
+                  <div class="empty-icon">${icons.dollar}</div>
+                  <p class="empty-text">No transactions yet. Add your first transaction to get started!</p>
+                </div>
+              ` : `
+                ${state.transactions.map(t => `
+                  <div class="transaction-item">
+                    <div class="transaction-info">
+                      <div class="transaction-tags">
+                        <span class="tag ${t.type === 'income' ? 'tag-green' : 'tag-red'}">${t.category}</span>
+                        <span class="transaction-date">${t.date}</span>
+                      </div>
+                      ${t.description ? `<div class="transaction-desc">${t.description}</div>` : ''}
+                    </div>
+                    <div class="transaction-actions">
+                      <span class="transaction-amount ${t.type === 'income' ? 'text-green' : 'text-red'}">
+                        ${t.type === 'income' ? '+' : '-'}€${t.amount.toFixed(2)}
+                      </span>
+                      <button class="delete-btn" onclick='deleteTransaction(${JSON.stringify(t)})'>
+                        ${icons.trash}
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              `}
+            </div>
+          ` : ''}
+
+          ${state.view === 'recurring' ? `
+            <div class="card">
+              <div class="recurring-header">
+                <h2 style="margin: 0">Recurring Expenses</h2>
+                <button class="btn btn-indigo add-recurring-btn" onclick="state.showRecurringForm = true; render()">
+                  ${icons.plus}
+                  Add Recurring
+                </button>
+              </div>
+
+              ${state.recurringExpenses.length === 0 ? `
+                <div class="empty-state">
+                  <div class="empty-icon">${icons.dollar}</div>
+                  <p class="empty-text">No recurring expenses set up yet.</p>
+                  <p class="empty-text" style="font-size: 0.75rem; margin-top: 0.5rem">Add your monthly bills, subscriptions, and recurring payments here!</p>
+                </div>
+              ` : `
+                ${state.recurringExpenses.map(r => `
+                  <div class="transaction-item">
+                    <div class="transaction-info">
+                      <div class="transaction-tags">
+                        <span class="tag tag-purple">${r.category}</span>
+                        <span class="transaction-date">Day ${r.dayOfMonth}</span>
+                      </div>
+                      <div class="transaction-desc">${r.description}</div>
+                    </div>
+                    <div class="transaction-actions">
+                      <span class="transaction-amount text-red">€${r.amount.toFixed(2)}</span>
+                      <button class="delete-btn" onclick="deleteRecurringExpense(${r.id})">
+                        ${icons.trash}
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+
+                <div class="total-section">
+                  <div class="total-header">
+                    <div>
+                      <div class="total-label">Total Monthly Recurring</div>
+                      <div class="total-sublabel">${state.recurringExpenses.length} expense${state.recurringExpenses.length !== 1 ? 's' : ''}</div>
+                    </div>
+                    <div class="total-amount">
+                      €${state.recurringExpenses.reduce((sum, r) => sum + r.amount, 0).toFixed(2)}
+                    </div>
+                  </div>
+                  <button class="btn btn-full btn-purple-gradient" onclick="applyRecurringExpenses()">
+                    Apply All Recurring Expenses
+                  </button>
+                  <p class="apply-info">Add all recurring expenses as transactions for this month</p>
+                </div>
+              `}
+            </div>
+          ` : ''}
+
+          ${state.view === 'categories' ? `
+            <div class="card">
+              <h2>Spending by Category</h2>
+              ${Object.keys(categoryTotals).length === 0 ? `
+                <div class="empty-state">
+                  <div class="empty-icon">${icons.pieChart}</div>
+                  <p class="empty-text">No expense data yet. Start adding expenses to see your spending breakdown!</p>
+                </div>
+              ` : `
+                ${Object.entries(categoryTotals)
+                  .sort(([, a], [, b]) => b - a)
+                  .map(([category, amount]) => {
+                    const percentage = (amount / totalExpenses) * 100;
+                    const barWidth = (amount / maxCategoryAmount) * 100;
+                    return `
+                      <div class="category-bar">
+                        <div class="category-header">
+                          <span class="category-name">${category}</span>
+                          <span class="category-value">€${amount.toFixed(2)} (${percentage.toFixed(1)}%)</span>
+                        </div>
+                        <div class="progress-bg">
+                          <div class="progress-bar" style="width: ${barWidth}%"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+
+                <div class="total-section">
+                  <div style="display: flex; justify-content: space-between; font-size: 1rem; font-weight: bold">
+                    <span>Total Expenses</span>
+                    <span class="text-red">€${totalExpenses.toFixed(2)}</span>
+                  </div>
+                </div>
+              `}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // Initialize
+    loadData();
+    render();
+  </script>
+</body>
+</html>
